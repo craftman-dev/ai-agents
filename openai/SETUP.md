@@ -26,16 +26,15 @@ openai/
 **Note:** SDK uses Zod for structured output validation automatically
 
 ### 2. Create tsconfig.json
-- Target: ES2020
-- Module: CommonJS
+- Target: ES2023
+- Module: ES2022
 - OutDir: `./dist`
 - Strict mode enabled
 
 ### 3. Add .env.example
 ```
 OPENAI_API_KEY=
-MODEL_OPENAI=gpt-4o-mini
-TEMP=0.2
+MODEL_OPENAI=gpt-5
 COUNT_DEFAULT=10
 COUNT_MIN=5
 COUNT_MAX=20
@@ -74,15 +73,14 @@ export type FlashcardDeck = z.infer<typeof flashcardSchema>;
 import { Agent, run } from '@openai/agents';
 import { flashcardSchema } from './schema';
 
-const agent = new Agent({
-  name: 'FlashcardGenerator',
-  instructions: SYSTEM_PROMPT,
-  model: process.env.MODEL_OPENAI || 'gpt-4o-mini',
-  temperature: parseFloat(process.env.TEMP || '0.2'),
-  outputType: flashcardSchema,  // Zod validates structure automatically
-});
+async function generateFlashcards(text: string, level: string, count: number, model: string) {
+  const agent = new Agent({
+    name: 'FlashcardGenerator',
+    instructions: SYSTEM_PROMPT,
+    model: model,
+    outputType: flashcardSchema,  // Zod validates structure automatically
+  });
 
-async function generateFlashcards(text: string, level: string, count: number) {
   const userPrompt = buildUserPrompt(level, count, text);
   const result = await run(agent, userPrompt);
   // SDK ensures result.finalOutput matches flashcardSchema
@@ -92,8 +90,10 @@ async function generateFlashcards(text: string, level: string, count: number) {
 }
 ```
 
+**Note:** Temperature removed (not supported in Agent constructor)
+
 ### 8. CLI Entrypoint (run-openai.ts)
-- Parse args: `-f/--file`, `--level`, `--count`, `--temp`
+- Parse args: `-f/--file`, `--level`, `--count`, `--model`
 - Read stdin or file
 - Call agent
 - Output JSON to stdout, errors to stderr
