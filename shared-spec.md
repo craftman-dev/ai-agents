@@ -1,36 +1,16 @@
 # Shared Specification
 
-## Schema
+## Schema Structure
 
-**File:** `shared/flashcard.schema.json`
-
-```json
+```typescript
 {
-  "title": "FlashcardDeck",
-  "type": "object",
-  "required": ["cards"],
-  "properties": {
-    "cards": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "required": ["term", "definition", "examples"],
-        "additionalProperties": false,
-        "properties": {
-          "term": { "type": "string", "minLength": 1 },
-          "definition": { "type": "string", "minLength": 1 },
-          "examples": {
-            "type": "array",
-            "minItems": 2,
-            "maxItems": 2,
-            "items": { "type": "string", "minLength": 1 }
-          }
-        }
-      }
+  cards: [
+    {
+      term: string,
+      definition: string,
+      examples: [string, string]  // exactly 2
     }
-  },
-  "additionalProperties": false
+  ]
 }
 ```
 
@@ -57,18 +37,17 @@ INPUT TEXT:
 
 ## Validation Rules
 
-1. JSON parseable
-2. JSON Schema pass
-3. Definition length ≤ 25 words
-4. Exactly 2 examples per card
+**Structure validation (auto via SDK/Zod):**
+1. Valid JSON
+2. Required fields: term, definition, examples
+3. Exactly 2 examples per card
+
+**Extra validation (manual):**
+4. Definition length ≤ 25 words
 5. No duplicate terms (case-insensitive)
 6. In-text coverage ≥ 70%
 
-**Error Codes:**
-- `JSON_PARSE_FAIL`
-- `SCHEMA_FAIL`
-- `DEFINITION_TOO_LONG`
-- `EXAMPLES_COUNT_INVALID`
-- `DUPLICATE_TERMS`
-- `INTEXT_FAIL_RATE`
-- `REPAIR_FAIL`
+**Error Messages for Repair:**
+- "Definition too long: {term} has {count} words (max 25)"
+- "Duplicate terms found: {terms}"
+- "Terms not in text: {terms}"
