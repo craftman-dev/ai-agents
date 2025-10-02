@@ -1,6 +1,6 @@
 import { Agent, run } from '@openai/agents';
-import { flashcardSchema, FlashcardDeck } from './schema.js';
-import { validateFlashcards, ValidationError } from './validator.js';
+import { FlashcardDeck, flashcardJsonSchema } from './schema.js';
+import { validateFlashcards } from './validator.js';
 import { SYSTEM_PROMPT, buildUserPrompt } from './prompts.js';
 
 export async function generateFlashcards(
@@ -14,7 +14,7 @@ export async function generateFlashcards(
     name: 'FlashcardGenerator',
     instructions: SYSTEM_PROMPT,
     model: model,
-    outputType: flashcardSchema,
+    outputType: flashcardJsonSchema,
   });
 
   const userPrompt = buildUserPrompt(level, count, inputText);

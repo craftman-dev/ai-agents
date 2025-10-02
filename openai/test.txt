@@ -1,0 +1,1 @@
+JavaScript is a programming language. TypeScript adds types to JavaScript.
