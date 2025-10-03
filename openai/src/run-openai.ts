@@ -46,10 +46,19 @@ async function main() {
     const count = Math.min(Math.max(options.count || countDefault, countMin), countMax);
 
     // Generate flashcards
-    const deck = await generateFlashcards(inputText, options.level, count);
+    const result = await generateFlashcards(inputText, options.level, count);
 
-    // Output JSON to stdout
-    console.log(JSON.stringify(deck, null, 2));
+    // Output JSON to stdout (cards + usage breakdown)
+    console.log(
+      JSON.stringify(
+        {
+          ...result.deck,
+          usage: result.usage,
+        },
+        null,
+        2
+      )
+    );
     process.exit(0);
   } catch (error) {
     // Output errors to stderr
